@@ -11,7 +11,7 @@ const err = error.NullAssignment;
 
 pub fn copyProcess(func: usize, arg: usize) !void {
     scheduler.preemptDisable();
-    const proc: ?*Task = @as(?*Task, @ptrFromInt(mm.kMalloc()));
+    const proc: ?*Task = @as(?*Task, @ptrFromInt(mm.allocPage()));
 
     const proc_ptr: *Task = proc orelse return err;
     

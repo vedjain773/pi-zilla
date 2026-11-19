@@ -13,11 +13,11 @@ const HIGH_MEMORY: usize = gpios.BASE;
 const PAGE_MEMORY: usize = HIGH_MEMORY - LOW_MEMORY;
 const PAGES: usize = (PAGE_MEMORY / PAGE_SIZE);
 
-var mem_map :[PAGES]u16 = @splat(0);
+var mem_map :[PAGES]u1 = @splat(0);
 
 pub extern fn memzero(src: usize, n: usize) callconv(.c) void;  
 
-pub fn kMalloc() usize {
+pub fn allocPage() usize {
     for (mem_map, 0..) |_, i| {
         if (mem_map[i] == 0) {
             mem_map[i] = 1;
@@ -28,7 +28,7 @@ pub fn kMalloc() usize {
     return 0;
 }
 
-pub fn kFree(addr: usize) void {
+pub fn freePage(addr: usize) void {
     const i: usize = (addr - LOW_MEMORY) / PAGE_SIZE;
     mem_map[i] = 0;
 }
