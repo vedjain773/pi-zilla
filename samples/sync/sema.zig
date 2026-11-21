@@ -3,51 +3,49 @@ const irq = @import("irq").irq;
 
 const console = @import("drivers").console;
 
-const utils = @import("lib").utils;
+const panic_handler = @import("lib").panic;
 
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
 
-const panic_handler = @import("panic.zig");
+const Semaphore = @import("sync").Semaphore;
+
 pub const panic = panic_handler.PanicHandler;
 
-fn task1(arr: usize) callconv(.c) noreturn {
+var sema = Semaphore.init(0);
+
+fn task1() noreturn {
     while (true) {
-        const str: *const[5:0]u8 = @ptrFromInt(arr);
-        console.print("Running: %s\n", .{str});
-        scheduler.sleep(5);
+        console.print("Waiting...\n", .{});
+        sema.wait();
+        console.print("Resumed...\n", .{});
     }
 }
-
-fn task2(arr: usize) callconv(.c) noreturn {
+fn task2() noreturn {
     while (true) {
-        const str: *const[5:0]u8 = @ptrFromInt(arr);
-        console.print("Running: %s\n", .{str});
-        scheduler.sleep(5); 
+        scheduler.sleep(5);
+        console.print("Posting...\n", .{});
+        sema.post();
     }
 }
 
 export fn kernel_main() noreturn {
-    const num: u32 = utils.getEl();
-
     console.setUart(console.UartType.mini_uart);
-    console.print("Exception-level: %d\n", .{num});
-
     irq.vector_init();
     timer.timerInit();
 
     irq.enableInterruptController();
-    irq.enable();  
+    irq.enable();
 
-    scheduler.initTasks(); 
+    scheduler.initTasks();
 
     fork.copyProcess(@intFromPtr(&task1), @intFromPtr("task1"))
         catch console.print("Failed to create task 1\n", .{});
 
     fork.copyProcess(@intFromPtr(&task2), @intFromPtr("task2"))
         catch console.print("Failed to create task 2\n", .{});
-        
-    while(true) {
+
+    while (true) {
         scheduler.schedule();
     }
 }

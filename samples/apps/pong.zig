@@ -39,7 +39,6 @@ const Ball = struct {
         self.old_posx = 50;
         self.old_posy = 50;
     }
-
 };
 
 const Paddle = struct {
@@ -60,7 +59,6 @@ const Paddle = struct {
         self.x2 -= 2;
         fb.updateLineH(self.px1, self.px2, self.x1, self.x2, self.y);
     }
-
 };
 
 pub fn detect_col(ball: *Ball, paddle: *Paddle) bool {
@@ -97,15 +95,9 @@ pub fn start() noreturn {
         .velx = 2,
         .vely = 2,
     };
-    
-    var pad_1: Paddle = .{
-        .px1 = 300,
-        .px2 = 350,
-        .x1 = 300,
-        .x2 = 350,
-        .y = 10
-    };
-    
+
+    var pad_1: Paddle = .{ .px1 = 300, .px2 = 350, .x1 = 300, .x2 = 350, .y = 10 };
+
     var pad_2: Paddle = .{
         .px1 = 300,
         .px2 = 350,
@@ -113,7 +105,7 @@ pub fn start() noreturn {
         .x2 = 350,
         .y = 470,
     };
-    
+
     font.renderStr(0, 0, "SCORE");
     font.renderInt(50, 0, su);
     font.renderInt(70, 0, sd);
@@ -145,13 +137,13 @@ pub fn start() noreturn {
                 pad_1.moveLeft();
             }
         }
-        
+
         if (ball.posx <= 0 or ball.posx >= 639) {
             ball.velx *= -1;
             sx = @as(u32, @intCast(ball.posx));
             sy = @as(u32, @intCast(ball.posy));
         }
-        
+
         if (detect_col(&ball, &pad_1) or detect_col(&ball, &pad_2)) {
             ball.vely *= -1;
             sx = @as(u32, @intCast(ball.posx));
@@ -159,13 +151,16 @@ pub fn start() noreturn {
         }
 
         if (ball.posy < 10 or ball.posy > 470) {
-            if (ball.posy < 10) {sd += 1;}
-            else if (ball.posy > 470) {su += 1;}
+            if (ball.posy < 10) {
+                sd += 1;
+            } else if (ball.posy > 470) {
+                su += 1;
+            }
 
             fb.drawBlankPix(@max(ball.posx, 0), @max(ball.posy, 0));
 
-            ball.resetPos(); 
-            console.print("Score: %d - %d\n", .{su, sd});
+            ball.resetPos();
+            console.print("Score: %d - %d\n", .{ su, sd });
 
             font.clearGlyph(50, 0);
             font.clearGlyph(70, 0);

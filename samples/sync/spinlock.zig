@@ -3,39 +3,38 @@ const irq = @import("irq").irq;
 
 const console = @import("drivers").console;
 
-const utils = @import("lib").utils;
+const panic_handler = @import("lib").panic;
 
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
+const SpinLock = @import("sync").SpinLock;
 
-const Mutex = @import("sync").Mutex;
-
-const panic_handler = @import("panic.zig");
 pub const panic = panic_handler.PanicHandler;
 
-var os_mutex = Mutex.init();
+var sl = SpinLock.init();
 var shared_counter: usize = 0;
 
 fn task1() noreturn {
     while (true) {
-        os_mutex.acquire();
-        
+        const prev_state = sl.lock();
         shared_counter += 1;
+
         console.print("Counter T1: %d\n", .{shared_counter});
- 
-        os_mutex.release();
+        sl.unlock(prev_state);
+
         scheduler.sleep(5);
     }
 }
+
 fn task2() noreturn {
     while (true) {
-        os_mutex.acquire();
-        
+        const prev_state = sl.lock();
         shared_counter += 1;
-        console.print("Counter T2: %d\n", .{shared_counter});
 
-        scheduler.sleep(5);  
-        os_mutex.release();
+        console.print("Counter T2: %d\n", .{shared_counter});
+        sl.unlock(prev_state);
+
+        scheduler.sleep(10);
     }
 }
 
@@ -45,17 +44,17 @@ export fn kernel_main() noreturn {
     timer.timerInit();
 
     irq.enableInterruptController();
-    irq.enable();  
+    irq.enable();
 
-    scheduler.initTasks(); 
+    scheduler.initTasks();
 
     fork.copyProcess(@intFromPtr(&task1), @intFromPtr("task1"))
         catch console.print("Failed to create task 1\n", .{});
 
     fork.copyProcess(@intFromPtr(&task2), @intFromPtr("task2"))
         catch console.print("Failed to create task 2\n", .{});
-        
-    while(true) {
+
+    while (true) {
         scheduler.schedule();
     }
 }

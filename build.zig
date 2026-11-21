@@ -83,6 +83,7 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "sched", .module = sched_mod },
                 .{ .name = "lib", .module = lib_mod },
                 .{ .name = "sync", .module = sync_mod },
+                .{ .name = "mm", .module = mm_mod },
             },
         }),
     }); 

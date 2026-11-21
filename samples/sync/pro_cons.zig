@@ -3,7 +3,7 @@ const irq = @import("irq").irq;
 
 const console = @import("drivers").console;
 
-const utils = @import("lib").utils;
+const panic_handler = @import("lib").panic;
 
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
@@ -11,7 +11,6 @@ const scheduler = @import("sched").scheduler;
 const Semaphore = @import("sync").Semaphore;
 const Mutex = @import("sync").Mutex;
 
-const panic_handler = @import("panic.zig");
 pub const panic = panic_handler.PanicHandler;
 
 const N = 3;
@@ -58,7 +57,7 @@ fn producer() noreturn {
 fn consumer() noreturn {
     while (true) {
         full.wait();
-        
+
         mutex.acquire();
         const r_item = remove_item();
         console.print("Removed: %d\n", .{r_item});
@@ -70,25 +69,25 @@ fn consumer() noreturn {
 }
 
 export fn kernel_main() noreturn {
-    console.setUart(console.UartType.mini_uart);    
+    console.setUart(console.UartType.mini_uart);
     irq.vector_init();
     timer.timerInit();
 
     irq.enableInterruptController();
-    irq.enable();  
+    irq.enable();
 
-    scheduler.initTasks(); 
-    
-    fork.copyProcess(@intFromPtr(&consumer), @intFromPtr("task1"))
+    scheduler.initTasks();
+
+    fork.copyProcess(@intFromPtr(&consumer), @intFromPtr("task1")) 
         catch console.print("Failed to create task 1\n", .{});
 
-    fork.copyProcess(@intFromPtr(&producer), @intFromPtr("task2"))
+    fork.copyProcess(@intFromPtr(&producer), @intFromPtr("task2")) 
         catch console.print("Failed to create task 2\n", .{});
 
-    fork.copyProcess(@intFromPtr(&producer), @intFromPtr("task3"))
+    fork.copyProcess(@intFromPtr(&producer), @intFromPtr("task3")) 
         catch console.print("Failed to create task 3\n", .{});
 
-    while(true) {
+    while (true) {
         scheduler.schedule();
     }
 }

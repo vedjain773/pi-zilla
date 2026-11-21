@@ -4,6 +4,7 @@ const irq = @import("irq").irq;
 const console = @import("drivers").console;
 
 const utils = @import("lib").utils;
+const panic_handler = @import("lib").panic;
 
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
@@ -11,7 +12,6 @@ const scheduler = @import("sched").scheduler;
 const Mutex = @import("sync").Mutex;
 const SpinLock = @import("sync").SpinLock;
 
-const panic_handler = @import("panic.zig");
 pub const panic = panic_handler.PanicHandler;
 
 const PhilState = enum {
@@ -38,7 +38,7 @@ fn philosopher(id: usize) callconv(.c) noreturn {
     while (true) {
         const think_time = utils.randRange(timer.getTimerVal(), min, 15);
 
-        philosopher_states[a] = PhilState.HUNGRY; 
+        philosopher_states[a] = PhilState.HUNGRY;
         forks[first].acquire();
         forks[second].acquire();
 
@@ -49,7 +49,7 @@ fn philosopher(id: usize) callconv(.c) noreturn {
         forks[second].release();
         forks[first].release();
 
-        philosopher_states[a] = PhilState.THINKING; 
+        philosopher_states[a] = PhilState.THINKING;
         scheduler.sleep(think_time);
     }
 }
@@ -61,8 +61,7 @@ fn print_stats() callconv(.c) noreturn {
         sl.unlock(prev_state);
 
         for (0..N) |i| {
-            console.print("PHILOSOPHER %d: MEALS: %d STATE: %s\n",
-                .{i, meals_eaten[i], @tagName(snapshot[i])});
+            console.print("PHILOSOPHER %d: MEALS: %d STATE: %s\n", .{ i, meals_eaten[i], @tagName(snapshot[i]) });
         }
 
         console.print("\n", .{});
@@ -80,17 +79,17 @@ export fn kernel_main() noreturn {
     timer.timerInit();
 
     irq.enableInterruptController();
-    irq.enable();  
+    irq.enable();
 
-    scheduler.initTasks(); 
+    scheduler.initTasks();
 
-    fork.copyProcess(@intFromPtr(&philosopher), 1)
-        catch console.print("Failed to create task 1\n", .{}); 
+    fork.copyProcess(@intFromPtr(&philosopher), 1) 
+        catch console.print("Failed to create task 1\n", .{});
 
-    fork.copyProcess(@intFromPtr(&philosopher), 2)
-        catch console.print("Failed to create task 2\n", .{}); 
+    fork.copyProcess(@intFromPtr(&philosopher), 2) 
+        catch console.print("Failed to create task 2\n", .{});
 
-    fork.copyProcess(@intFromPtr(&philosopher), 3)
+    fork.copyProcess(@intFromPtr(&philosopher), 3) 
         catch console.print("Failed to create task 3\n", .{});
 
     fork.copyProcess(@intFromPtr(&philosopher), 4)
@@ -99,10 +98,10 @@ export fn kernel_main() noreturn {
     fork.copyProcess(@intFromPtr(&philosopher), 5)
         catch console.print("Failed to create task 5\n", .{});
 
-    fork.copyProcess(@intFromPtr(&print_stats), 6)
+    fork.copyProcess(@intFromPtr(&print_stats), 6) 
         catch console.print("Failed to create task 6\n", .{});
 
-    while(true) {
+    while (true) {
         scheduler.schedule();
     }
 }
