@@ -35,13 +35,13 @@ pub const WaitQueue = struct {
 
         const prev_head: *Task = self.head.?; 
 
-        self.head = self.head.?.*.wait_next;
+        self.head = self.head.?.wait_next;
         
         if (self.size == 1) {
             self.tail = null;
         }
 
-        prev_head.*.wait_next = null;
+        prev_head.wait_next = null;
         
         self.size -= 1;
         return prev_head; 

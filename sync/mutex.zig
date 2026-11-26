@@ -37,7 +37,7 @@ pub const Mutex =  struct {
                 break;
             }
             
-            scheduler.current.*.state = State.TASK_WAITING;
+            scheduler.current.state = State.TASK_WAITING;
             self.wait_queue.enqueue(scheduler.current);
             self.guard.unlock(prev_state);
 
@@ -57,7 +57,7 @@ pub const Mutex =  struct {
 
         if (!self.wait_queue.isEmpty()) {
             const popped: ?*Task = self.wait_queue.dequeue();
-            popped.?.*.state = State.TASK_RUNNING; 
+            popped.?.state = State.TASK_RUNNING; 
         }
 
         self.locked = false;

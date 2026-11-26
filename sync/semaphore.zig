@@ -34,7 +34,7 @@ pub const Semaphore = struct {
                 return;
             }
 
-            scheduler.current.*.state = State.TASK_WAITING;
+            scheduler.current.state = State.TASK_WAITING;
             self.wait_queue.enqueue(scheduler.current);
             self.guard.unlock(prev_state);
 
@@ -47,7 +47,7 @@ pub const Semaphore = struct {
 
         if (!self.wait_queue.isEmpty()) {
             const popped: ?*Task = self.wait_queue.dequeue();
-            popped.?.*.state = State.TASK_RUNNING; 
+            popped.?.state = State.TASK_RUNNING; 
         }
          
         self.count += 1;
