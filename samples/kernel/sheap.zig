@@ -38,6 +38,9 @@ export fn kernel_main() noreturn {
     ptr_a.* = 5;
     ptr_b.* = 47;
 
+    heap.kFree(dynb);
+    heap.kFree(dyna);
+
     scheduler.initTasks();
 
     fork.copyProcess(@intFromPtr(&task1), @intFromPtr("task1")) 
