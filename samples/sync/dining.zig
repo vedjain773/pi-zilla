@@ -12,7 +12,7 @@ const scheduler = @import("sched").scheduler;
 const Mutex = @import("sync").Mutex;
 const SpinLock = @import("sync").SpinLock;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 const PhilState = enum {
     HUNGRY,

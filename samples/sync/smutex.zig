@@ -10,7 +10,7 @@ const scheduler = @import("sched").scheduler;
 
 const Mutex = @import("sync").Mutex;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 var os_mutex = Mutex.init();
 var shared_counter: usize = 0;

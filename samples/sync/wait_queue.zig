@@ -10,7 +10,7 @@ const scheduler = @import("sched").scheduler;
 const task = @import("sched").task;
 const WaitQueue = @import("sched").WaitQueue;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 const Task = task.Task;
 const State = task.State;

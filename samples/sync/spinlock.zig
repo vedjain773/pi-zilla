@@ -9,7 +9,7 @@ const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
 const SpinLock = @import("sync").SpinLock;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 var sl = SpinLock.init();
 var shared_counter: usize = 0;

@@ -12,7 +12,7 @@ const scheduler = @import("sched").scheduler;
 const pong = @import("apps/pong.zig");
 const clock = @import("apps/clock.zig");
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 export fn kernel_main() noreturn {
     console.setUart(console.UartType.mini_uart);

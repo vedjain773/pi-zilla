@@ -9,7 +9,7 @@ const panic_handler = @import("lib").panic;
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 fn task1(arr: usize) callconv(.c) noreturn {
     while (true) {

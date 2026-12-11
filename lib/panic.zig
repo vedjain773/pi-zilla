@@ -2,144 +2,153 @@ const console = @import("drivers").console;
 const muart = @import("drivers").muart;
 const fuart = @import("drivers").fuart;
 
-pub const PanicHandler = struct {
-    pub fn call(msg: []const u8, ret_addr: ?usize) noreturn {
-        _ = ret_addr;
+pub fn call(msg: []const u8, ra: ?usize) noreturn {
+    _ = ra;
 
-        console.setUart(console.UartType.mini_uart);
-        console.print("Panic!: %s\n", .{msg});
-        
-        while (true) {}
-    }
+    console.setUart(console.UartType.mini_uart);
+    console.print("Panic!: %s\n", .{msg});
+    @trap();
+}
 
-    pub fn castToNull() noreturn {
-        call("Cast to NULL", @returnAddress());
-        while (true) {}
-    }
+pub fn sentinelMismatch(expected: anytype, found: @TypeOf(expected)) noreturn {
+    @branchHint(.cold);
+    _ = found;
+    call("sentinel mismatch", null);
+}
 
-    pub fn copyLenMismatch() noreturn {
-        call("Copy length mismatch", @returnAddress());
-        while (true) {}
-    }
-    
-    pub fn corruptSwitch() noreturn {
-        call("Corrupt Switch", @returnAddress());
-        while (true) {}
-    }
+pub fn unwrapError(err: anyerror) noreturn {
+    @branchHint(.cold);
+    _ = &err;
+    call("attempt to unwrap error", null);
+}
 
-    pub fn divideByZero() noreturn {
-        call("Divide By zero", @returnAddress());
-        while (true) {}
-    }
+pub fn outOfBounds(index: usize, len: usize) noreturn {
+    @branchHint(.cold);
+    _ = index;
+    _ = len;
+    call("index out of bounds", null);
+}
 
-    pub fn exactDivisionRemainder() noreturn {
-        call("Exact division remainder", @returnAddress());
-        while (true) {}
-    }
+pub fn startGreaterThanEnd(start: usize, end: usize) noreturn {
+    @branchHint(.cold);
+    _ = start;
+    _ = end;
+    call("start index is larger than end index", null);
+}
 
-    pub fn forLenMismatch() noreturn {
-        call("For length mismatch", @returnAddress());
-        while (true) {}
-    }
+pub fn inactiveUnionField(active: anytype, accessed: @TypeOf(active)) noreturn {
+    @branchHint(.cold);
+    _ = accessed;
+    call("access of inactive union field", null);
+}
 
-    pub fn inactiveUnionField(active: anytype, accessed: @TypeOf(active)) noreturn {
-        _ = accessed;
-        call("Inactive union field", @returnAddress());
-        while (true) {}
-    }
+pub fn sliceCastLenRemainder(src_len: usize) noreturn {
+    @branchHint(.cold);
+    _ = src_len;
+    call("slice length does not divide exactly into destination elements", null);
+}
 
-    pub fn incorrectAlignment() noreturn {
-        call("Incorrect alignment", @returnAddress());
-        while (true) {}
-    }
+pub fn reachedUnreachable() noreturn {
+    @branchHint(.cold);
+    call("reached unreachable code", null);
+}
 
-    pub fn integerOutOfBounds() noreturn {
-        call("Integer out of bounds", @returnAddress());
-        while (true) {}
-    }
+pub fn unwrapNull() noreturn {
+    @branchHint(.cold);
+    call("attempt to use null value", null);
+}
 
-    pub fn integerOverflow() noreturn {
-        call("Integer overflow", @returnAddress());
-        while (true) {}
-    }
+pub fn castToNull() noreturn {
+    @branchHint(.cold);
+    call("cast causes pointer to be null", null);
+}
 
-    pub fn integerPartOutOfBounds() noreturn {
-        call("Integer-part out of bounds", @returnAddress());
-        while (true) {}
-    }
+pub fn incorrectAlignment() noreturn {
+    @branchHint(.cold);
+    call("incorrect alignment", null);
+}
 
-    pub fn invalidEnumValue() noreturn {
-        call("Invalid enum value", @returnAddress());
-        while (true) {}
-    }
+pub fn invalidErrorCode() noreturn {
+    @branchHint(.cold);
+    call("invalid error code", null);
+}
 
-    pub fn invalidErrorCode() noreturn {
-        call("Invalid error code", @returnAddress());
-        while (true) {}
-    }
+pub fn unexpectedErrorCode(err: anyerror) noreturn {
+    @branchHint(.cold);
+    _ = &err;
+    call("unexpected error code", null);
+}
 
-    pub fn memcpyAlias() noreturn {
-        call("memcpy Alias", @returnAddress());
-        while (true) {}
-    }
+pub fn integerOutOfBounds() noreturn {
+    @branchHint(.cold);
+    call("integer does not fit in destination type", null);
+}
 
-    pub fn noreturnReturned() noreturn {
-        call("No return returned", @returnAddress());
-        while (true) {}
-    }
+pub fn integerOverflow() noreturn {
+    @branchHint(.cold);
+    call("integer overflow", null);
+}
 
-    pub fn outOfBounds(index: usize, len: usize) noreturn {
-        _ = index;
-        _ = len;
-        call("Out of bounds", @returnAddress());
-        while (true) {}
-    }
+pub fn shlOverflow() noreturn {
+    @branchHint(.cold);
+    call("left shift overflowed bits", null);
+}
 
-    pub fn reachedUnreachable() noreturn {
-        call("Reached unreachable", @returnAddress());
-        while (true) {}
-    }
+pub fn shrOverflow() noreturn {
+    @branchHint(.cold);
+    call("right shift overflowed bits", null);
+}
 
-    pub fn sentinelMismatch(expected: anytype, found: @TypeOf(expected)) noreturn {
-        _ = found;
-        call("Sentinel mismatch", @returnAddress());
-        while (true) {}
-    }
+pub fn divideByZero() noreturn {
+    @branchHint(.cold);
+    call("division by zero", null);
+}
 
-    pub fn shiftRhsTooBig() noreturn {
-        call("Shift RHS too big", @returnAddress());
-        while (true) {}
-    }
+pub fn exactDivisionRemainder() noreturn {
+    @branchHint(.cold);
+    call("exact division produced remainder", null);
+}
 
-    pub fn shlOverflow() noreturn {
-        call("Shift left overflow", @returnAddress());
-        while (true) {}
-    }
+pub fn integerPartOutOfBounds() noreturn {
+    @branchHint(.cold);
+    call("integer part of floating point value out of bounds", null);
+}
 
-    pub fn shrOverflow() noreturn {
-        call("Shift right overflow", @returnAddress());
-        while (true) {}
-    }
+pub fn corruptSwitch() noreturn {
+    @branchHint(.cold);
+    call("switch on corrupt value", null);
+}
 
-    pub fn sliceCastLenRemainder(src_len: usize) noreturn {
-        _ = src_len;
-        call("Slice cast length remainder", @returnAddress());
-        while (true) {}
-    }
-    pub fn startGreaterThanEnd(start: usize, end: usize) noreturn {
-        _ = start;
-        _ = end;
-        call("Start greater than end", @returnAddress());
-        while (true) {}
-    }
-    pub fn unwrapError(err: anyerror) noreturn {
-        _ = err;
-        call("Unwrap error", @returnAddress());
-        while (true) {}
-    }
+pub fn shiftRhsTooBig() noreturn {
+    @branchHint(.cold);
+    call("shift amount is greater than the type size", null);
+}
 
-    pub fn unwrapNull() noreturn {
-        call("Unwrap error", @returnAddress());
-        while (true) {}
-    }
-};
+pub fn invalidEnumValue() noreturn {
+    @branchHint(.cold);
+    call("invalid enum value", null);
+}
+
+pub fn forLenMismatch() noreturn {
+    @branchHint(.cold);
+    call("for loop over objects with non-equal lengths", null);
+}
+
+pub fn copyLenMismatch() noreturn {
+    @branchHint(.cold);
+    call("source and destination have non-equal lengths", null);
+}
+
+pub fn memcpyAlias() noreturn {
+    @branchHint(.cold);
+    call("@memcpy arguments alias", null);
+}
+
+pub fn noreturnReturned() noreturn {
+    @branchHint(.cold);
+    call("'noreturn' function returned", null);
+}
+
+pub fn loadUninstantiableType() noreturn {
+    call("attempt to load uninstantiable type", null);
+}

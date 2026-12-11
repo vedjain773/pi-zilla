@@ -6,7 +6,7 @@ A bare metal OS kernel for the Raspberry Pi 3B, written in Zig.
 
 ## Requirements
 
-- [Zig](https://ziglang.org/) 0.16+
+- [Zig](https://ziglang.org/) 0.17.1+
 - [QEMU](https://www.qemu.org/) with `qemu-system-aarch64`
 - [LLDB](https://lldb.llvm.org/) (optional, only for debugging)
 

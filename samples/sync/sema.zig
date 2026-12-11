@@ -10,7 +10,7 @@ const scheduler = @import("sched").scheduler;
 
 const Semaphore = @import("sync").Semaphore;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 var sema = Semaphore.init(0);
 

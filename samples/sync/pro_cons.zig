@@ -11,7 +11,7 @@ const scheduler = @import("sched").scheduler;
 const Semaphore = @import("sync").Semaphore;
 const Mutex = @import("sync").Mutex;
 
-pub const panic = panic_handler.PanicHandler;
+pub const panic = panic_handler;
 
 const N = 3;
 var head: usize = 0;
