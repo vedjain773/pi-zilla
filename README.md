@@ -2,27 +2,55 @@
 
 A bare metal OS kernel for the Raspberry Pi 3B, written in Zig.
 
-![Demo](./assets/demo2.png)
+![Demo](./assets/demo.png)
 
 ## Requirements
 
 - [Zig](https://ziglang.org/) 0.16+
-- [QEMU](https://www.qemu.org/) with `qemu-system-aarch64` for emulation
+- [QEMU](https://www.qemu.org/) with `qemu-system-aarch64`
+- [LLDB](https://lldb.llvm.org/) (optional, only for debugging)
 
-## Usage
-Clone the repository
+## Getting Started
+
+Clone the repository:
 ```bash
 git clone https://github.com/vedjain773/pi-zilla.git
 cd pi-zilla
 ```
 
-Build the project
+Build and run the kernel in QEMU with a display window:
 ```bash
-# Build and emulate the pong game on QEMU
 zig build qemu-d
+```
 
-# Open the help menu
-zig build --help
+Select a sample with the `-Dsample` flag (see [Samples](#samples)):
+```bash
+zig build qemu-d -Dsample=pong_clock
+```
+
+## Build Steps
+
+| Step | Description |
+|------|-------------|
+| `install` (default) | Copy build artifacts to the prefix path |
+| `uninstall` | Remove build artifacts from the prefix path |
+| `qemu-d` | Run the kernel in QEMU with a display |
+| `qemu-nd` | Run the kernel in QEMU without a display (serial output in the terminal) |
+| `qemu-dbg` | Run the kernel in QEMU without a display, with a GDB remote server on port 1234 |
+
+Run `zig build -h` to see this list along with all available options.
+
+### Debugging
+
+Start the kernel with the GDB server:
+```bash
+zig build qemu-dbg -Dsample=<sample path>
+```
+
+Then, in another terminal, attach GDB:
+```bash
+lldb zig-out/bin/kernel8.elf
+(lldb) gdb-remote localhost:1234
 ```
 
 ## Features
@@ -31,16 +59,57 @@ At its core, PiZilla runs a preemptive round-robin scheduler with full context s
 
 For I/O, it talks to the VideoCore GPU through the mailbox interface and drives a framebuffer capable of pixel, line, and bitmap font rendering. Serial input and output are handled by both the Mini UART and PL011 UART drivers, including keyboard input.
 
-The kernel uses samples as entry points, each one showcasing a specific set of features. You can select which sample to run at build time using the -Dsample flag.
+Beyond the core kernel, PiZilla includes a set of synchronization primitives (spinlocks, mutexes, semaphores, and wait queues) and a kernel heap allocator.
 
-| Sample | Description |
-|--------|-------------|
-| `context_switch` | Runs a simple context switch demonstration |
-| `pong_clock` | Runs a playable Pong game and a live tick counter as two concurrent preemptive tasks |
-| `spinlock` | Two tasks increment a shared counter using a spinlock |
-| `wait_queue` | Two tasks block on a wait queue and are woken up by a third task after a set number of ticks |
-| `smutex` | Two tasks increment a shared counter using a mutex |
-| `dining` | Implementation of the dining philosophers problem using synchronization primitives |
+## Samples
+
+The kernel uses samples as entry points, each one showcasing a specific set of features. Select which sample to run at build time with the `-Dsample` flag:
+
+```sh
+zig build qemu-nd -Dsample=<sample path>
+```
+
+Samples live in `samples/` and are grouped by what they demonstrate:
+
+```
+samples
+├── apps
+│   ├── clock.zig
+│   └── pong.zig
+├── kernel
+│   ├── context_switch.zig
+│   └── sheap.zig
+├── pong_clock.zig
+└── sync
+    ├── dining.zig
+    ├── pro_cons.zig
+    ├── sema.zig
+    ├── smutex.zig
+    ├── spinlock.zig
+    └── wait_queue.zig
+```
+
+### `apps/`
+Standalone programs that exercise the framebuffer, timer, and input drivers.
+- **`clock`**: a live tick counter rendered on screen
+- **`pong`**: a playable Pong game
+
+### `kernel/`
+Demonstrations of core kernel internals.
+- **`context_switch`**: a simple context switch demonstration
+- **`sheap`**: exercises the kernel heap allocator
+
+### `sync/`
+Examples of the synchronization primitives, each built on top of the preemptive scheduler.
+- **`spinlock`**: two tasks increment a shared counter using a spinlock
+- **`smutex`**: two tasks increment a shared counter using a mutex
+- **`sema`**: task coordination using semaphores
+- **`wait_queue`**: two tasks block on a wait queue and are woken by a third task after a set number of ticks
+- **`pro_cons`**: the classic producer-consumer problem
+- **`dining`**: the dining philosophers problem, solved with the primitives above
+
+### `pong_clock`
+A combined sample that runs the Pong game and the live tick counter as two concurrent preemptive tasks, showing the scheduler and framebuffer working together.
 
 ## Acknowledgements
 

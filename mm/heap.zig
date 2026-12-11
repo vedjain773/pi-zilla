@@ -11,6 +11,11 @@ const hdr_size = @sizeOf(HeapHdr);
 const min_block_size = 32;
 var heap: ?*HeapHdr = null;
 
+fn align16(size: usize) usize {
+    const align_const: usize = 15;
+    return (size + align_const) & ~align_const;
+}
+
 pub fn init() void {
     const addr = mm.allocPage();
     heap = @ptrFromInt(addr);
@@ -44,7 +49,7 @@ fn addNewPage() usize {
 
 pub fn kMalloc(size: usize) usize {
     var heap_chunk: ?*HeapHdr = heap;
-    const total_size = size + hdr_size;
+    const total_size = align16(size + hdr_size);
         
     //Find a heap chunk atleast 'total_size' bytes wide
     while (heap_chunk != null) {
