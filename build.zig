@@ -68,6 +68,35 @@ pub fn build(b: *std.Build) void {
         "Sample to run (e.g. pong_clock, spinlock)",
     ) orelse "context_switch";
 
+    const uart = enum {
+        mini,
+        full,
+    };
+
+    const display = enum {
+        none,
+        gtk,
+        sdl,
+    };
+
+    const uart_type = b.option(
+        uart,
+        "uart",
+        "UART to attach to the terminal under QEMU",
+    ) orelse uart.mini;
+
+    const display_type = b.option(
+        display,
+        "display",
+        "QEMU display backend"
+    ) orelse display.none;
+
+    const debug = b.option(
+        bool,
+        "debug",
+        "Start QEMU paused and wait for a GDB connection on port 1234",
+    ) orelse false;
+
     const sample_path = b.fmt("samples/{s}.zig", .{sample});
 
     const kernel = b.addExecutable(.{
@@ -109,52 +138,42 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(kernel);
     const elf = kernel.getEmittedBin();
 
-    const qemu_dbg = b.addSystemCommand(&.{
+    const qemu = b.addSystemCommand(&.{
         "qemu-system-aarch64",
-        "-M", "raspi3b",
-        "-serial", "null",
-        "-serial", "stdio",
-        "-display", "none",
-        "-S", "-s"
+        "-M", "raspi3b", 
     });
 
-    qemu_dbg.addArg("-kernel");
-    qemu_dbg.addFileArg(elf);
-    qemu_dbg.step.dependOn(&kernel.step);
+    if (uart_type == uart.mini) {
+        qemu.addArgs(&.{
+            "-serial", "null",
+        });
+    }
 
-    const qemu_dbg_step = b.step(
-        "qemu-dbg",
-        "Run kernel in QEMU without display with a gdb remote server at port 1234"
-        );
-    qemu_dbg_step.dependOn(&qemu_dbg.step);
+    const disp_str: []const u8 = switch (display_type) {
+        display.none => "none",
+        display.gtk => "gtk",
+        display.sdl => "sdl",
+    };
 
-    const qemu_nd = b.addSystemCommand(&.{
-        "qemu-system-aarch64",
-        "-M", "raspi3b",
-        "-serial", "null",
+    qemu.addArgs(&.{
         "-serial", "stdio",
-        "-display", "none",
+        "-display", disp_str,
     });
 
-    qemu_nd.addArg("-kernel");
-    qemu_nd.addFileArg(elf);
-    qemu_nd.step.dependOn(&kernel.step);
+    if (debug) {
+        qemu.addArgs(&.{
+            "-S", "-s",
+        });
+    }
 
-    const qemu_nd_step = b.step("qemu-nd", "Run kernel in QEMU without display");
-    qemu_nd_step.dependOn(&qemu_nd.step);
+    qemu.addArg("-kernel");
+    qemu.addFileArg(elf);
+    qemu.step.dependOn(&kernel.step);
 
-    const qemu_d = b.addSystemCommand(&.{
-        "qemu-system-aarch64",
-        "-M", "raspi3b",
-        "-serial", "null",
-        "-serial", "stdio",
-        "-display", "gtk",
-    });
+    const qemu_step = b.step(
+        "qemu",
+        "Emulate the kernel in QEMU",
+    );
 
-    qemu_d.addArg("-kernel");
-    qemu_d.addFileArg(elf);
-    qemu_d.step.dependOn(&kernel.step);
-
-    const qemu_d_step = b.step("qemu-d", "Run kernel in QEMU with display");
-    qemu_d_step.dependOn(&qemu_d.step);
+    qemu_step.dependOn(&qemu.step);
 }

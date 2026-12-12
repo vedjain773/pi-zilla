@@ -18,33 +18,34 @@ git clone https://github.com/vedjain773/pi-zilla.git
 cd pi-zilla
 ```
 
-Build and run the kernel in QEMU with a display window:
+Build and run the pong_clock sample:
 ```bash
-zig build qemu-d
-```
-
-Select a sample with the `-Dsample` flag (see [Samples](#samples)):
-```bash
-zig build qemu-d -Dsample=pong_clock
+zig build qemu -Dsample=pong_clock -Ddisplay=gtk
 ```
 
 ## Build Steps
 
-| Step | Description |
-|------|-------------|
-| `install` (default) | Copy build artifacts to the prefix path |
-| `uninstall` | Remove build artifacts from the prefix path |
-| `qemu-d` | Run the kernel in QEMU with a display |
-| `qemu-nd` | Run the kernel in QEMU without a display (serial output in the terminal) |
-| `qemu-dbg` | Run the kernel in QEMU without a display, with a GDB remote server on port 1234 |
+| Step      | Description                                 |
+|-----------|---------------------------------------------|
+| install   | Copy build artifacts to the prefix path     |
+| uninstall | Remove build artifacts from the prefix path |
+| qemu      | Emulate the kernel in QEMU                  |
 
+### Build options
 Run `zig build -h` to see this list along with all available options.
+
+|   Option  | Description                |         Supported Values        | Default |
+|:---------:|----------------------------|:-------------------------------:|:-------:|
+| -Dsample  | Sample to be run           | Sample path without .zig suffix | -       |
+| -Duart    | UART to attach to terminal | mini, full                      | mini    |
+| -Ddisplay | Display backend            | none, gtk, sdl                  | none    |
+| -Ddebug   | Run in debug mode          | true, false                     | false   |
 
 ### Debugging
 
 Start the kernel with the GDB server:
 ```bash
-zig build qemu-dbg -Dsample=<sample path>
+zig build qemu -Dsample=<sample path> -Ddebug=true
 ```
 
 Then, in another terminal, attach GDB:
@@ -66,7 +67,7 @@ Beyond the core kernel, PiZilla includes a set of synchronization primitives (sp
 The kernel uses samples as entry points, each one showcasing a specific set of features. Select which sample to run at build time with the `-Dsample` flag:
 
 ```sh
-zig build qemu-nd -Dsample=<sample path>
+zig build qemu -Dsample=<sample path>
 ```
 
 Samples live in `samples/` and are grouped by what they demonstrate:
