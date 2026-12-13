@@ -1,5 +1,6 @@
 const gpios = @import("drivers").gpio;
 const console = @import("drivers").console;
+const fuart = @import("drivers").fuart;
 const utils = @import("lib").utils;
 const timer = @import("timer.zig");
 
@@ -20,6 +21,8 @@ const SYSTEM_TIMER_IRQ_0: u32 = @intCast(1 << 0);
 const SYSTEM_TIMER_IRQ_1: u32 = @intCast(1 << 1);
 const SYSTEM_TIMER_IRQ_2: u32 = @intCast(1 << 2);
 const SYSTEM_TIMER_IRQ_4: u32 = @intCast(1 << 3);
+
+const UART_INTR: u32 = @intCast(1 << 25);
 
 const error_msgs = [16][] const u8 {
     "SYNC_INVALID_EL1t",
@@ -57,13 +60,25 @@ pub export fn show_invalid_entry_message(ty: u32, esr: usize, addr: usize) void 
 
 pub fn enableInterruptController() void {
     utils.write32(ENABLE_IRQS_1, SYSTEM_TIMER_IRQ_1);
+
+    if (console.getUart() == console.UartType.full_uart) { 
+        utils.write32(ENABLE_IRQS_2, UART_INTR);
+    }
 }
 
 pub export fn handle_irq() void {
-    const irq: u32 = utils.read32(IRQ_PENDING_1);
-
-    switch (irq) {
+    const irq_1: u32 = utils.read32(IRQ_PENDING_1);
+    const irq_2: u32 = utils.read32(IRQ_PENDING_2);
+        
+    switch (irq_1) {
+        0 => {},
         SYSTEM_TIMER_IRQ_1 => timer.handleTimerIrq(),
-        else => console.print("Unknown pending irq: %x", .{irq}),
+        else => console.print("Unknown pending irq 1: %x", .{irq_1}),
+    }
+
+    switch (irq_2) {
+        0 => {},
+        UART_INTR => fuart.readAndPush(),
+        else => console.print("Unknown pending irq 2: %x", .{irq_2}),
     }
 }

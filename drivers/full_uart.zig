@@ -1,5 +1,6 @@
 const gpios = @import("gpio.zig");
 const utils = @import("lib").utils;
+const UARTBuffer = @import("lib").UARTBuffer;
 
 const base = gpios.BASE;
 const uart_base = base + 0x00201000;
@@ -10,8 +11,15 @@ const UART_IBRD: usize = uart_base + 0x24;
 const UART_FBRD: usize = uart_base + 0x28;
 const UART_LCRH: usize = uart_base + 0x2c;
 const UART_CR: usize = uart_base + 0x30;
+const UART_IFLS: usize = uart_base + 0x34;
 const UART_IMSC: usize = uart_base + 0x38;
 const UART_ICR: usize = uart_base + 0x44;
+
+pub var buffer: UARTBuffer = .{
+    .head = 0,
+    .tail = 0,
+    .dropped = 0,
+};
 
 pub fn init() void {
     gpios.setGpioFunc(14, gpios.Funcs.ALT0);
@@ -34,28 +42,25 @@ pub fn init() void {
 
     //enable FIFO and 8bit-words
     utils.write32(UART_LCRH, 0b01110000);
-    
+   
+    //trigger reception interrupts when FIFO
+    //is 1/8th full
+    utils.write32(UART_IFLS, 0x0);
+    utils.write32(UART_IMSC, 0b01010000);
+
     //enable UART, TXE, RXE
     const cfg: u32 = 0b1100000001;
     utils.write32(UART_CR, cfg);
 }
 
-pub fn recv() u8 {
-    while (true) {
-        if ((utils.read32(UART_FR) & 0x40) != 0) {
-            break;
-        }
-    }
-    
-    return @truncate(utils.read32(UART_DR) & 0xFF);
+pub fn readAndPush() void {
+    const data: u8 = @truncate(utils.read32(UART_DR) & 0xFF);
+    utils.write32(UART_DR, 0x0);
+    buffer.push(data);
 }
 
-pub fn crec() u8 {
-    if ((utils.read32(UART_FR) & 0x40) == 0) {
-        return @as(u8, 0);
-    } else {
-        return @truncate(utils.read32(UART_DR) & 0xFF);
-    }
+pub fn recv() u8 {
+    return buffer.pop();
 }
 
 pub fn send(ch: u8) void {

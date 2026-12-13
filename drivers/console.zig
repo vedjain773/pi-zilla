@@ -1,8 +1,6 @@
 const muart = @import("mini_uart.zig");
 const fuart = @import("full_uart.zig");
 
-//var is_mini: bool = false;
-
 const UartDriver = struct {
     send: *const fn (c: u8) void,
     sendInt: *const fn (num: u32) void,
@@ -11,6 +9,7 @@ const UartDriver = struct {
 };
 
 pub const UartType = enum {full_uart, mini_uart};
+var current_uart: UartType = UartType.full_uart;
 
 var active_uart_driver: UartDriver = .{
     .send = fuart.send,
@@ -19,7 +18,13 @@ var active_uart_driver: UartDriver = .{
     .sendStr = fuart.sendStr
 };
 
+pub fn getUart() UartType {
+    return current_uart;
+}
+
 pub fn setUart(choice: UartType) void {
+    current_uart = choice;
+
     switch (choice) {
         .mini_uart => {
             muart.init();
