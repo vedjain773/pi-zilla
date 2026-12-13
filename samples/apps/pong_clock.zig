@@ -9,13 +9,13 @@ const panic_handler = @import("lib").panic;
 const fork = @import("sched").fork;
 const scheduler = @import("sched").scheduler;
 
-const pong = @import("apps/pong.zig");
-const clock = @import("apps/clock.zig");
+const pong = @import("./pong.zig");
+const clock = @import("./clock.zig");
 
 pub const panic = panic_handler;
 
 export fn kernel_main() noreturn {
-    console.setUart(console.UartType.mini_uart);
+    console.setUart(console.UartType.full_uart);
     irq.vector_init();
     timer.timerInit();
 

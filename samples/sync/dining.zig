@@ -61,7 +61,8 @@ fn print_stats() callconv(.c) noreturn {
         sl.unlock(prev_state);
 
         for (0..N) |i| {
-            console.print("PHILOSOPHER %d: MEALS: %d STATE: %s\n", .{ i, meals_eaten[i], @tagName(snapshot[i]) });
+            console.print("PHILOSOPHER %d: MEALS: %d STATE: %s\n", 
+                .{ i, meals_eaten[i], @tagName(snapshot[i]) });
         }
 
         console.print("\n", .{});
@@ -74,7 +75,7 @@ export fn kernel_main() noreturn {
         forks[i] = Mutex.init();
     }
 
-    console.setUart(console.UartType.mini_uart);
+    console.setUart(console.UartType.full_uart);
     irq.vector_init();
     timer.timerInit();
 

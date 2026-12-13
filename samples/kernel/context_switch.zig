@@ -30,7 +30,7 @@ fn task2(arr: usize) callconv(.c) noreturn {
 export fn kernel_main() noreturn {
     const num: u32 = utils.getEl();
 
-    console.setUart(console.UartType.mini_uart);
+    console.setUart(console.UartType.full_uart);
     console.print("Exception-level: %d\n", .{num});
 
     irq.vector_init();

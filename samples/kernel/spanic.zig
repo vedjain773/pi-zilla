@@ -8,7 +8,7 @@ const heap = @import("mm").heap;
 pub const panic = panic_handler;
 
 export fn kernel_main() noreturn {
-    console.setUart(console.UartType.mini_uart);
+    console.setUart(console.UartType.full_uart);
 
     irq.vector_init();
     timer.timerInit();

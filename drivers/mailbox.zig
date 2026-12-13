@@ -33,16 +33,12 @@ pub fn mailboxCall(mb_buf: [*] volatile u32, ch: u32) bool {
 
     const r: u32 = ((mb_buff_i & ~to_and) | (ch & to_and));
 
-    while ((utils.read32(MAILBOX_STATUS) & MAILBOX_FULL) != 0) {
-        //wait
-    }
+    while ((utils.read32(MAILBOX_STATUS) & MAILBOX_FULL) != 0) {}
 
     utils.write32(MAILBOX_WRITE, r);
 
     while (true) {
-        while ((utils.read32(MAILBOX_STATUS) & MAILBOX_EMPTY) != 0) {
-            //wait
-        }
+        while ((utils.read32(MAILBOX_STATUS) & MAILBOX_EMPTY) != 0) {}
 
         if (r == utils.read32(MAILBOX_READ)) {
             return (mb_buf[1] == REQUEST_SUCCEED);

@@ -1,6 +1,6 @@
 const fb = @import("drivers").framebuffer;
 const console = @import("drivers").console;
-const mini_uart = @import("drivers").muart;
+const fuart = @import("drivers").fuart;
 
 const font = @import("lib").font;
 const utils = @import("lib").utils;
@@ -123,7 +123,7 @@ pub fn start() noreturn {
 
         ball.updatePos();
 
-        const c: u8 = mini_uart.crec();
+        const c: u8 = fuart.recv();
         if (c == 'd') {
             pad_2.moveRight();
         } else if (c == 'a') {

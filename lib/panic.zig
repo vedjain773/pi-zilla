@@ -1,11 +1,10 @@
 const console = @import("drivers").console;
-const muart = @import("drivers").muart;
 const fuart = @import("drivers").fuart;
 
 pub fn call(msg: []const u8, ra: ?usize) noreturn {
     _ = ra;
 
-    console.setUart(console.UartType.mini_uart);
+    console.setUart(console.UartType.full_uart);
     console.print("Panic!: %s\n", .{msg});
     @trap();
 }

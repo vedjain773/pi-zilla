@@ -83,7 +83,7 @@ pub fn build(b: *std.Build) void {
         uart,
         "uart",
         "UART to attach to the terminal under QEMU",
-    ) orelse uart.mini;
+    ) orelse uart.full;
 
     const display_type = b.option(
         display,

@@ -37,7 +37,7 @@ Run `zig build -h` to see this list along with all available options.
 |   Option  | Description                |         Supported Values        | Default |
 |:---------:|----------------------------|:-------------------------------:|:-------:|
 | -Dsample  | Sample to be run           | Sample path without .zig suffix | -       |
-| -Duart    | UART to attach to terminal | mini, full                      | mini    |
+| -Duart    | UART to attach to terminal | mini, full                      | full    |
 | -Ddisplay | Display backend            | none, gtk, sdl                  | none    |
 | -Ddebug   | Run in debug mode          | true, false                     | false   |
 
