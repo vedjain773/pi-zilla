@@ -1,6 +1,7 @@
 const gpios = @import("drivers").gpio;
 const console = @import("drivers").console;
 const fuart = @import("drivers").fuart;
+const muart = @import("drivers").muart;
 const utils = @import("lib").utils;
 const timer = @import("timer.zig");
 
@@ -22,6 +23,7 @@ const SYSTEM_TIMER_IRQ_1: u32 = @intCast(1 << 1);
 const SYSTEM_TIMER_IRQ_2: u32 = @intCast(1 << 2);
 const SYSTEM_TIMER_IRQ_4: u32 = @intCast(1 << 3);
 
+const MUART_INTR: u32 = @intCast(1 << 29);
 const UART_INTR: u32 = @intCast(1 << 25);
 
 const error_msgs = [16][] const u8 {
@@ -59,11 +61,14 @@ pub export fn show_invalid_entry_message(ty: u32, esr: usize, addr: usize) void 
 }
 
 pub fn enableInterruptController() void {
-    utils.write32(ENABLE_IRQS_1, SYSTEM_TIMER_IRQ_1);
+    var irq_1_cfg: u32 = SYSTEM_TIMER_IRQ_1;
 
-    if (console.getUart() == console.UartType.full_uart) { 
-        utils.write32(ENABLE_IRQS_2, UART_INTR);
+    switch (console.getUart()) {
+        console.UartType.mini_uart => irq_1_cfg |= MUART_INTR,
+        console.UartType.full_uart => utils.write32(ENABLE_IRQS_2, UART_INTR),
     }
+
+    utils.write32(ENABLE_IRQS_1, irq_1_cfg);
 }
 
 pub export fn handle_irq() void {
@@ -73,6 +78,7 @@ pub export fn handle_irq() void {
     switch (irq_1) {
         0 => {},
         SYSTEM_TIMER_IRQ_1 => timer.handleTimerIrq(),
+        MUART_INTR => muart.readAndPush(),
         else => console.print("Unknown pending irq 1: %x", .{irq_1}),
     }
 

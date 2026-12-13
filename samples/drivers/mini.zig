@@ -21,10 +21,12 @@ export fn kernel_main() noreturn {
     
     // Echo characters
     while (true) {
-        const ch = muart.crec();
+        const ch = muart.recv();
 
         if (ch != 0) {
             muart.send(ch);
-        } 
+        } else {
+            asm volatile ("wfi");
+        }
     }
 }
