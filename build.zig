@@ -130,7 +130,6 @@ pub fn build(b: *std.Build) void {
             "./asm/entry.S",
             "./asm/irq.S",
             "./asm/schedule.S",
-            "./asm/atomic.S"
         },
         .flags = &[_][]const u8{ "-x", "assembler-with-cpp" },
     });
