@@ -35,7 +35,7 @@ pub fn init() void {
 
     utils.write32(AUX_ENABLES, 1);
     utils.write32(AUX_MU_CNTL_REG, 0);
-    utils.write32(AUX_MU_IER_REG, 1);
+    utils.write32(AUX_MU_IER_REG, 0b1101);
     utils.write32(AUX_MU_LCR_REG, 3);
     utils.write32(AUX_MU_MCR_REG, 0);
     utils.write32(AUX_MU_BAUD, 270);
