@@ -1,5 +1,5 @@
-const muart = @import("mini_uart.zig");
-const fuart = @import("full_uart.zig");
+const muart = @import("uart/mini.zig");
+const fuart = @import("uart/pl011.zig");
 
 const UartDriver = struct {
     send: *const fn (c: u8) void,

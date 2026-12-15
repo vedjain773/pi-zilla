@@ -1,19 +1,20 @@
-const gpios = @import("gpio.zig");
+const gpios = @import("../gpio.zig");
 const utils = @import("lib").utils;
 const UARTBuffer = @import("lib").UARTBuffer;
 
+const Reg = @import("../mmio.zig").Reg;
 const base = gpios.BASE;
 const uart_base = base + 0x00201000;
 
-const UART_DR: usize = uart_base + 0x0;
-const UART_FR: usize = uart_base + 0x18;
-const UART_IBRD: usize = uart_base + 0x24;
-const UART_FBRD: usize = uart_base + 0x28;
-const UART_LCRH: usize = uart_base + 0x2c;
-const UART_CR: usize = uart_base + 0x30;
-const UART_IFLS: usize = uart_base + 0x34;
-const UART_IMSC: usize = uart_base + 0x38;
-const UART_ICR: usize = uart_base + 0x44;
+var UART_DR: Reg = .{ .addr = uart_base + 0x0 };
+var UART_FR: Reg = .{ .addr = uart_base + 0x18 };
+var UART_IBRD: Reg = .{ .addr = uart_base + 0x24 };
+var UART_FBRD: Reg = .{ .addr = uart_base + 0x28 };
+var UART_LCRH: Reg = .{ .addr = uart_base + 0x2c };
+var UART_CR: Reg = .{ .addr = uart_base + 0x30 };
+var UART_IFLS: Reg = .{ .addr = uart_base + 0x34 };
+var UART_IMSC: Reg = .{ .addr = uart_base + 0x38 };
+var UART_ICR: Reg = .{ .addr = uart_base + 0x44 };
 
 pub var buffer: UARTBuffer = .{
     .head = 0,
@@ -25,37 +26,36 @@ pub fn init() void {
     gpios.setGpioFunc(14, gpios.Funcs.ALT0);
     gpios.setGpioFunc(15, gpios.Funcs.ALT0);
 
-    utils.write32(gpios.GPPUD, 0);
+    gpios.GPPUD.write(0);
     utils.delay(150);
-    utils.write32(gpios.GPPUDCLK0, (1 << 14) | (1 << 15));
+    gpios.GPPUDCLK0.write(1 << 14 | 1 << 15);
     utils.delay(150);
-    utils.write32(gpios.GPPUDCLK0, 0);
+    gpios.GPPUDCLK0.write(0);
 
-    utils.write32(UART_CR, 0);
+    UART_CR.write(0);
     
     //clear all interrupts
     const clr_int: u32 = 0x7FF; 
-    utils.write32(UART_ICR, clr_int);
+    UART_ICR.write(clr_int);
 
-    utils.write32(UART_IBRD, 26);
-    utils.write32(UART_FBRD, 3);
+    UART_IBRD.write(26);
+    UART_FBRD.write(3);
 
     //enable FIFO and 8bit-words
-    utils.write32(UART_LCRH, 0b01110000);
+    UART_LCRH.write(0b01110000);
    
     //trigger reception interrupts when FIFO
     //is 1/8th full
-    utils.write32(UART_IFLS, 0x0);
-    utils.write32(UART_IMSC, 0b01010000);
+    UART_IFLS.write(0x0);
+    UART_IMSC.write(0b01010000);
 
     //enable UART, TXE, RXE
-    const cfg: u32 = 0b1100000001;
-    utils.write32(UART_CR, cfg);
+    UART_CR.write(0b1100000001);
 }
 
 pub fn readAndPush() void {
-    const data: u8 = @truncate(utils.read32(UART_DR) & 0xFF);
-    utils.write32(UART_DR, 0x0);
+    const data: u8 = @truncate(UART_DR.read() & 0xFF);
+    UART_DR.write(0x0);
     buffer.push(data);
 }
 
@@ -65,12 +65,12 @@ pub fn recv() u8 {
 
 pub fn send(ch: u8) void {
      while (true) {
-        if ((utils.read32(UART_FR) & 0x80) != 0) {
+        if ((UART_FR.read() & 0x80) != 0) {
             break;
         }
      } 
     
-    utils.write32(UART_DR, ch);
+    UART_DR.write(ch);
 }
 
 pub fn sendInt(num: u32) void {

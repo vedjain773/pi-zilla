@@ -5,18 +5,13 @@ const muart = @import("drivers").muart;
 const utils = @import("lib").utils;
 const timer = @import("timer.zig");
 
+const Reg = @import("drivers").Reg;
 const BASE: usize = gpios.BASE;
 
-pub const IRQ_BASIC_PENDING: usize = (BASE+0x0000B200);
-pub const IRQ_PENDING_1: usize = (BASE+0x0000B204);
-pub const IRQ_PENDING_2: usize = (BASE+0x0000B208);
-pub const FIQ_CONTROL: usize = (BASE+0x0000B20C);
-pub const ENABLE_IRQS_1: usize = (BASE+0x0000B210);
-pub const ENABLE_IRQS_2: usize = (BASE+0x0000B214);
-pub const ENABLE_BASIC_IRQS: usize = (BASE+0x0000B218);
-pub const DISABLE_IRQS_1: usize = (BASE+0x0000B21C);
-pub const DISABLE_IRQS_2: usize = (BASE+0x0000B220);
-pub const DISABLE_BASIC_IRQS: usize = (BASE+0x0000B224);
+pub var IRQ_PENDING_1: Reg = .{ .addr = BASE + 0x0000B204 };
+pub var IRQ_PENDING_2: Reg = .{ .addr = BASE + 0x0000B208 };
+pub var ENABLE_IRQS_1: Reg = .{ .addr = BASE + 0x0000B210 };
+pub var ENABLE_IRQS_2: Reg = .{ .addr = BASE + 0x0000B214 };
 
 const SYSTEM_TIMER_IRQ_0: u32 = @intCast(1 << 0);
 const SYSTEM_TIMER_IRQ_1: u32 = @intCast(1 << 1);
@@ -65,15 +60,15 @@ pub fn enableInterruptController() void {
 
     switch (console.getUart()) {
         console.UartType.mini_uart => irq_1_cfg |= MUART_INTR,
-        console.UartType.full_uart => utils.write32(ENABLE_IRQS_2, UART_INTR),
+        console.UartType.full_uart => ENABLE_IRQS_2.write(UART_INTR),
     }
 
-    utils.write32(ENABLE_IRQS_1, irq_1_cfg);
+    ENABLE_IRQS_1.write(irq_1_cfg);
 }
 
 pub export fn handle_irq() void {
-    const irq_1: u32 = utils.read32(IRQ_PENDING_1);
-    const irq_2: u32 = utils.read32(IRQ_PENDING_2);
+    const irq_1: u32 = IRQ_PENDING_1.read();
+    const irq_2: u32 = IRQ_PENDING_2.read();
         
     switch (irq_1) {
         0 => {},

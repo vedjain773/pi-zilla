@@ -5,16 +5,6 @@ pub fn delay(time: usize) void {
     }
 }
 
-pub fn read32(addr: usize) u32 {
-    const ptr = @as(*volatile u32, @ptrFromInt(addr));
-    return ptr.*;
-}
-
-pub fn write32(addr: usize, value: u32) void {
-    const ptr = @as(*volatile u32, @ptrFromInt(addr));
-    ptr.* = value;
-}
-
 pub fn getEl() u32 {
     var el: u32 = 0;
 

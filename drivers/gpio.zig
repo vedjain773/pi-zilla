@@ -1,14 +1,15 @@
 const utils = @import("lib").utils;
+const Reg = @import("mmio.zig").Reg;
 
 pub const BASE: usize = 0x3F000000;
 
-pub const GPFSEL1: usize = (BASE + 0x00200004);
-pub const GPSET0: usize = (BASE + 0x0020001C);
-pub const GPSET1: usize = (BASE + 0x00200020);
-pub const GPCLR0: usize = (BASE + 0x00200028);
-pub const GPCLR1: usize = (BASE + 0x002000C);
-pub const GPPUD: usize = (BASE + 0x00200094);
-pub const GPPUDCLK0: usize = (BASE + 0x00200098);
+pub var GPFSEL1: Reg = .{ .addr = BASE + 0x00200004 };
+pub var GPSET0: Reg = .{ .addr = BASE + 0x0020001C };
+pub var GPSET1: Reg = .{ .addr = BASE + 0x00200020 };
+pub var GPCLR0: Reg = .{ .addr = BASE + 0x00200028 };
+pub var GPCLR1: Reg = .{ .addr = BASE + 0x002000C };
+pub var GPPUD: Reg = .{ .addr = BASE + 0x00200094 };
+pub var GPPUDCLK0: Reg = .{ .addr = BASE + 0x00200098 };
 
 pub const Funcs = enum(u32) {
     INPUT = 0,
@@ -30,17 +31,17 @@ pub fn setGpioFunc(gpio_pin: u32, func: Funcs) void {
     const multiplier: u32 = gpio_pin / 10;
     const last_digit: u32 = gpio_pin % 10;
 
-    const FSEL_ADDR: usize = BASE + multiplier * 4;
+    var FSEL_ADDR: Reg = .{ .addr = BASE + multiplier * 4 };
     const start: u5 = @intCast(last_digit * 3);
 
-    var selector: u32 = utils.read32(FSEL_ADDR);
+    var selector: u32 = FSEL_ADDR.read();
     const shift_val: u32 = @intFromEnum(func);
 
     const sev: usize = 7;
     selector &= ~@as(u32, @intCast(sev << start));
     selector |= (shift_val << start);
 
-    utils.write32(FSEL_ADDR, selector);
+    FSEL_ADDR.write(selector);
 }
 
 pub fn setGpio(gpio_pin: u32) void {
@@ -52,15 +53,15 @@ pub fn setGpio(gpio_pin: u32) void {
     if (gpio_pin < 32) {
         const shift_amt: u6 = @intCast(gpio_pin);
 
-        var selector: u32 = utils.read32(GPSET0);
+        var selector: u32 = GPSET0.read();
         selector |= @as(u32, @intCast(one << shift_amt));
-        utils.write32(GPSET0, selector);
+        GPSET0.write(selector);
     } else {
         const shift_amt: u6 = @intCast(gpio_pin - 31);
         
-        var selector: u32 = utils.read32(GPSET1);
+        var selector: u32 = GPSET1.read();
         selector |= @as(u32, @intCast(one << shift_amt)); 
-        utils.write32(GPSET1, selector);
+        GPSET1.write(selector);
     }
 }
 
@@ -74,15 +75,15 @@ pub fn clrGpio(gpio_pin: u32) void {
     if (gpio_pin < 32) {
         const shift_amt: u6 = @intCast(gpio_pin);
 
-        var selector: u32 = utils.read32(GPCLR0);
+        var selector: u32 = GPCLR0.read();
         selector |= @as(u32, @intCast(one << shift_amt));
-        utils.write32(GPCLR0, selector);
+        GPCLR0.write(selector);
     } else {
         const shift_amt: u6 = @intCast(gpio_pin - 31);
 
-        var selector: u32 = utils.read32(GPCLR1);
+        var selector: u32 = GPCLR1.read();
         selector |= @as(u32, @intCast(one << shift_amt));
-        utils.write32(GPCLR1, selector);
+        GPCLR1.write(selector);
     }
 
 }
