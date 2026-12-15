@@ -1,19 +1,20 @@
 const gpios = @import("../gpio.zig");
 const utils = @import("lib").utils;
-
-const Reg = @import("../mmio.zig").Reg; 
 const UARTBuffer = @import("lib").UARTBuffer;
-const BASE = gpios.BASE;
 
-var AUX_ENABLES: Reg = .{ .addr = BASE + 0x00215004 };
-var AUX_MU_IO: Reg = .{ .addr = BASE + 0x00215040 };
-var AUX_MU_IER: Reg = .{ .addr = BASE + 0x00215044 };
-var AUX_MU_IIR: Reg = .{ .addr = BASE + 0x00215048 };
-var AUX_MU_LCR: Reg = .{ .addr = BASE + 0x0021504C };
-var AUX_MU_MCR: Reg = .{ .addr = BASE + 0x00215050 };
-var AUX_MU_LSR: Reg = .{ .addr = BASE + 0x00215054 };
-var AUX_MU_CNTL: Reg = .{ .addr = BASE + 0x00215060 };
-var AUX_MU_BAUD: Reg = .{ .addr = BASE + 0x00215068 };
+const Reg = @import("../mmio.zig").Reg;
+const GPIO = gpios.GPIO;
+const BASE = gpios.BASE + 0x215000;
+
+var AUX_ENABLES: Reg = .{ .addr = BASE + 0x04 };
+var AUX_MU_IO: Reg = .{ .addr = BASE + 0x40 };
+var AUX_MU_IER: Reg = .{ .addr = BASE + 0x44 };
+var AUX_MU_IIR: Reg = .{ .addr = BASE + 0x48 };
+var AUX_MU_LCR: Reg = .{ .addr = BASE + 0x4C };
+var AUX_MU_MCR: Reg = .{ .addr = BASE + 0x50 };
+var AUX_MU_LSR: Reg = .{ .addr = BASE + 0x54 };
+var AUX_MU_CNTL: Reg = .{ .addr = BASE + 0x60 };
+var AUX_MU_BAUD: Reg = .{ .addr = BASE + 0x68 };
 
 pub var buffer: UARTBuffer = .{
     .head = 0,
@@ -22,8 +23,10 @@ pub var buffer: UARTBuffer = .{
 };
 
 pub fn init() void {
-    gpios.setGpioFunc(14, gpios.Funcs.ALT5);
-    gpios.setGpioFunc(15, gpios.Funcs.ALT5);
+    for (14..16) |i| {
+        var gpio: GPIO = .{.pin = @intCast(i)};
+        gpio.setFunc(gpios.Funcs.ALT5);
+    }
 
     gpios.GPPUD.write(0);
     utils.delay(150);
@@ -34,11 +37,11 @@ pub fn init() void {
     AUX_ENABLES.write(1);
     AUX_MU_CNTL.write(0);
     AUX_MU_IER.write(0b1101);
-    AUX_MU_LCR.write(3);
+    AUX_MU_LCR.write(0b11);
     AUX_MU_MCR.write(0);
     AUX_MU_BAUD.write(270);
 
-    AUX_MU_CNTL.write(3);
+    AUX_MU_CNTL.write(0b11);
 }
 
 pub fn readAndPush() void {

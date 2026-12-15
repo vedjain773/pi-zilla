@@ -2,46 +2,49 @@ const gpios = @import("gpio.zig");
 const utils = @import("lib").utils;
 
 const Reg = @import("mmio.zig").Reg;
-const BASE = gpios.BASE;
+const MB_BASE: usize = (gpios.BASE + 0xb880);
 
-const MAILBOX_BASE: usize = (BASE + 0x0000b880);
+var MB_READ: Reg = .{ .addr = MB_BASE + 0x00 };
+var MB_STATUS: Reg = .{ .addr = MB_BASE + 0x18 };
+var MB_WRITE: Reg = .{ .addr = MB_BASE + 0x20 };
 
-var MAILBOX_READ: Reg = .{ .addr = MAILBOX_BASE + 0x0 };
-var MAILBOX_STATUS: Reg = .{ .addr = MAILBOX_BASE + 0x00000018 };
-var MAILBOX_WRITE: Reg = .{ .addr = MAILBOX_BASE + 0x00000020 };
+const MB_EMPTY: usize = 0x40000000;
+const MB_FULL: usize = 0x80000000;
 
-const MAILBOX_EMPTY: usize = 0x40000000;
-const MAILBOX_FULL: usize = 0x80000000;
+pub const RQC = enum(u32) {
+    code = 0,
+    succeed = 0x80000000,
+    failed = 0x80000001,
+};
 
-pub const REQUEST_CODE: u32 = 0x00000000;
-pub const REQUEST_SUCCEED: u32 = 0x80000000;
-pub const REQUEST_FAILED: u32 = 0x80000001;
-pub const END_TAG: u32 = 0x00000000;
+pub const END_TAG: u32 = 0;
 
-pub const MAILBOX_CH_POWER: u32 = 0;
-pub const MAILBOX_CH_FB: u32 = 1;
-pub const MAILBOX_CH_VUART: u32 = 2;
-pub const MAILBOX_CH_VCHIQ: u32 = 3;
-pub const MAILBOX_CH_LEDS: u32 = 4;
-pub const MAILBOX_CH_BTNS: u32 = 5;
-pub const MAILBOX_CH_TOUCH: u32 = 6;
-pub const MAILBOX_CH_COUNT: u32 = 7;
-pub const MAILBOX_CH_PROP: u32 = 8;
+pub const MB_CH = enum(u32) {
+    power,
+    fb,
+    vuart,
+    vchiq,
+    leds,
+    btns,
+    touch,
+    count,
+    prop,
+};
 
-pub fn mailboxCall(mb_buf: [*] volatile u32, ch: u32) bool {
+pub fn mailboxCall(mb_buf: [*] volatile u32, ch: MB_CH) bool {
     const to_and: u32 = @intCast(0xF);
     const mb_buff_i: u32 = @intCast(@intFromPtr(&mb_buf[0]));
 
-    const r: u32 = ((mb_buff_i & ~to_and) | (ch & to_and));
+    const r: u32 = (mb_buff_i & ~to_and) | (@backingInt(ch) & to_and);
     
-    while ((MAILBOX_STATUS.read() & MAILBOX_FULL) != 0) {}
-    MAILBOX_WRITE.write(r);
+    while ((MB_STATUS.read() & MB_FULL) != 0) {}
+    MB_WRITE.write(r);
 
     while (true) {
-        while ((MAILBOX_STATUS.read() & MAILBOX_EMPTY) != 0) {}
+        while ((MB_STATUS.read() & MB_EMPTY) != 0) {}
 
-        if (r == MAILBOX_READ.read()) {
-            return (mb_buf[1] == REQUEST_SUCCEED);
+        if (r == MB_READ.read()) {
+            return (mb_buf[1] == @backingInt(RQC.succeed));
         }
     }
 

@@ -20,10 +20,8 @@ pub const Reg = struct {
     }
 
     pub fn clrBit(self: *Reg, bit: u8) void {
-        const data = self.read();
         const inv: u32 = 1 << bit;
-        const new_data = data | ~inv;
-        self.write(new_data);
+        self.write(self.read() | ~inv);
     }
 
     pub fn setMask(self: *Reg, mask: u32) void {
@@ -34,7 +32,7 @@ pub const Reg = struct {
         self.write(self.read() & ~mask);
     }
 
-    pub fn modify(self: Reg, mask: u32, value: u32) void {
+    pub fn modify(self: *Reg, mask: u32, value: u32) void {
         self.write((self.read() & ~mask) | (value & mask));
     }
 };

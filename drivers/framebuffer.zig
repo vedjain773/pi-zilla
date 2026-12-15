@@ -1,13 +1,15 @@
 const mailbox = @import("mailbox.zig");
 
-const ALLOC: u32 = 0x00040001;
-const RELEASE: u32 = 0x00048001;
-const BLANK_SCREEN: u32 = 0x00040002;
-const SET_PHYHW: u32 = 0x00048003;
-const SET_VIRTHW: u32 = 0x00048004;
-const SET_DEPTH: u32 = 0x00048005;
-const SET_PIXODR: u32 = 0x00048006;
-const GET_PITCH: u32 = 0x00040008;
+pub const TAG = enum(u32) {
+    alloc = 0x40001,
+    release = 0x48001,
+    blank_screen = 0x40002,
+    set_phy_hw = 0x48003,
+    set_virt_hw = 0x48004,
+    set_depth = 0x48005,
+    set_pix_odr = 0x48006,
+    get_pitch = 0x40008,
+};
 
 var height: u32 = 0;
 var width: u32 = 0;
@@ -15,49 +17,49 @@ var pitch: u32 = 0;
 var isrgb: u32 = 0;
 var fb: [*]volatile u32 = undefined; 
 
-pub fn init_fb() void {
+pub fn init() void {
     var mb_buf: [30]u32 align(16) = undefined;
     const mb_ptr: *volatile [30]u32 = &mb_buf;
 
     mb_ptr[0] = 30 * 4;
-    mb_ptr[1] = mailbox.REQUEST_CODE;
+    mb_ptr[1] = @backingInt(mailbox.RQC.code);
 
-    mb_ptr[2] = SET_PHYHW;
+    mb_ptr[2] = @backingInt(TAG.set_phy_hw);
     mb_ptr[3] = 8;
     mb_ptr[4] = 0;
     mb_ptr[5] = 640;
     mb_ptr[6] = 480;
 
-    mb_ptr[7] = SET_VIRTHW;
+    mb_ptr[7] = @backingInt(TAG.set_virt_hw);
     mb_ptr[8] = 8;
     mb_ptr[9] = 0;
     mb_ptr[10] = 640;
     mb_ptr[11] = 480;
 
-    mb_ptr[12] = SET_DEPTH;
+    mb_ptr[12] = @backingInt(TAG.set_depth);
     mb_ptr[13] = 4;
     mb_ptr[14] = 0;
     mb_ptr[15] = 32;
 
-    mb_ptr[16] = SET_PIXODR;
+    mb_ptr[16] = @backingInt(TAG.set_pix_odr);
     mb_ptr[17] = 4;
     mb_ptr[18] = 0;
     mb_ptr[19] = 1;
 
-    mb_ptr[20] = ALLOC;
+    mb_ptr[20] = @backingInt(TAG.alloc);
     mb_ptr[21] = 8;
     mb_ptr[22] = 0;
     mb_ptr[23] = 4096;
     mb_ptr[24] = 0;
 
-    mb_ptr[25] = GET_PITCH;
+    mb_ptr[25] = @backingInt(TAG.get_pitch);
     mb_ptr[26] = 4;
     mb_ptr[27] = 0;
     mb_ptr[28] = 0;
 
     mb_ptr[29] = mailbox.END_TAG;
 
-    if (mailbox.mailboxCall(mb_ptr, mailbox.MAILBOX_CH_PROP)) {
+    if (mailbox.mailboxCall(mb_ptr, mailbox.MB_CH.prop)) {
         mb_ptr[23] &= 0x3fffffff;
         width = mb_ptr[5];
         height = mb_ptr[6];
@@ -68,7 +70,7 @@ pub fn init_fb() void {
 }
 
 pub fn clrScreen() void {
-    @memset(fb[0..307200], 0x00000000);
+    @memset(fb[0..307200], 0x0000_0000);
 }
 
 pub fn drawBlankPix(x: u32, y: u32) void {
@@ -76,7 +78,7 @@ pub fn drawBlankPix(x: u32, y: u32) void {
         return;
 
     const offset: u32 = (y * 640) + x;
-    fb[offset] = 0x00000000;
+    fb[offset] = 0x0000_0000;
 }
 
 pub fn drawBlankLineH(x1: u32, x2: u32, y: u32) void {
@@ -91,7 +93,7 @@ pub fn drawPixel(x: u32, y: u32) void {
         return;
 
     const offset: u32 = (y * 640) + x;
-    fb[offset] = 0xffffffff;
+    fb[offset] = 0xffff_ffff;
 }
 
 pub fn drawLineH(x1: u32, x2: u32, y: u32) void {

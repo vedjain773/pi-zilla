@@ -85,7 +85,8 @@ pub fn find_target(vx: i32, vy: i32) void {
 }
 
 pub fn start() noreturn {
-    fb.init_fb();
+    fb.init();
+    fb.clrScreen();
 
     var ball: Ball = .{
         .old_posx = 50,

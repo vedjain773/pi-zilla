@@ -12,10 +12,10 @@ const scheduler = @import("sched").scheduler;
 
 pub const panic = panic_handler;
 
-const FIRM_REV: u32 = 0x00000001;
-const BOARD_MODEL: u32 = 0x00010001;
-const BOARD_REV: u32 = 0x00010002;
-const ARM_MEM: u32 = 0x00010005;
+const FIRM_REV: u32 = 0x00001;
+const BOARD_MODEL: u32 = 0x10001;
+const BOARD_REV: u32 = 0x10002;
+const ARM_MEM: u32 = 0x10005;
 
 var data: [5]u32 = undefined;
 
@@ -30,7 +30,7 @@ export fn kernel_main() noreturn {
     const mb_ptr: *volatile [30]u32 = &mb_buf;
 
     mb_ptr[0] = 20 * 4;
-    mb_ptr[1] = mailbox.REQUEST_CODE;
+    mb_ptr[1] = @backingInt(mailbox.RQC.code);
 
     mb_ptr[2] = FIRM_REV;
     mb_ptr[3] = 4;
@@ -55,7 +55,7 @@ export fn kernel_main() noreturn {
 
     mb_ptr[19] = mailbox.END_TAG;
 
-    if (mailbox.mailboxCall(mb_ptr, mailbox.MAILBOX_CH_PROP)) {
+    if (mailbox.mailboxCall(mb_ptr, mailbox.MB_CH.prop)) {
         data[0] = mb_ptr[5];
         data[1] = mb_ptr[9];
         data[2] = mb_ptr[13];

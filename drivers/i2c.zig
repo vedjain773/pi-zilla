@@ -3,6 +3,7 @@ const utils = @import("lib").utils;
 
 const Reg = @import("mmio.zig").Reg;
 const BASE = gpios.BASE;
+const GPIO = gpios.GPIO;
 
 const BSC0: usize = BASE + 0x205000;
 const BSC1: usize = BASE + 0x804000;
@@ -41,8 +42,10 @@ fn finish() I2CError!void {
 }
 
 pub fn init() void {
-    gpios.setGpioFunc(2, gpios.Funcs.ALT0);
-    gpios.setGpioFunc(3, gpios.Funcs.ALT0);
+    for (2..4) |i| {
+        var gpio: GPIO = .{.pin = @intCast(i)};
+        gpio.setFunc(gpios.Funcs.ALT0);
+    }
 
     utils.delay(150);
     clrFIFO(); 

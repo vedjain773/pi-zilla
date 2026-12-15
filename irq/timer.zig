@@ -5,15 +5,15 @@ const scheduler = @import("sched").scheduler;
 const Reg = @import("drivers").Reg;
 const BASE: usize = gpios.BASE;
 
-pub var TIMER_CS: Reg = .{ .addr = BASE + 0x00003000 };
-pub var TIMER_CLO: Reg = .{ .addr = BASE + 0x00003004 };
-pub var TIMER_CHI: Reg = .{ .addr = BASE + 0x00003008 };
-pub var TIMER_C1: Reg = .{ .addr = BASE + 0x00003010 };
+var TIMER_CS: Reg = .{ .addr = BASE + 0x00003000 };
+var TIMER_CLO: Reg = .{ .addr = BASE + 0x00003004 };
+var TIMER_CHI: Reg = .{ .addr = BASE + 0x00003008 };
+var TIMER_C1: Reg = .{ .addr = BASE + 0x00003010 };
 
-pub const TIMER_CS_M0: u32 = (1 << 0);
-pub const TIMER_CS_M1: u32 = (1 << 1);
-pub const TIMER_CS_M2: u32 = (1 << 2);
-pub const TIMER_CS_M3: u32 = (1 << 3);
+const TIMER_CS_M0: u32 = (1 << 0);
+const TIMER_CS_M1: u32 = (1 << 1);
+const TIMER_CS_M2: u32 = (1 << 2);
+const TIMER_CS_M3: u32 = (1 << 3);
 
 const interval: u32 = 200000;
 var curr_val: u32 = 0;

@@ -8,10 +8,10 @@ const timer = @import("timer.zig");
 const Reg = @import("drivers").Reg;
 const BASE: usize = gpios.BASE;
 
-pub var IRQ_PENDING_1: Reg = .{ .addr = BASE + 0x0000B204 };
-pub var IRQ_PENDING_2: Reg = .{ .addr = BASE + 0x0000B208 };
-pub var ENABLE_IRQS_1: Reg = .{ .addr = BASE + 0x0000B210 };
-pub var ENABLE_IRQS_2: Reg = .{ .addr = BASE + 0x0000B214 };
+var IRQ_PENDING_1: Reg = .{ .addr = BASE + 0x0000B204 };
+var IRQ_PENDING_2: Reg = .{ .addr = BASE + 0x0000B208 };
+var ENABLE_IRQS_1: Reg = .{ .addr = BASE + 0x0000B210 };
+var ENABLE_IRQS_2: Reg = .{ .addr = BASE + 0x0000B214 };
 
 const SYSTEM_TIMER_IRQ_0: u32 = @intCast(1 << 0);
 const SYSTEM_TIMER_IRQ_1: u32 = @intCast(1 << 1);

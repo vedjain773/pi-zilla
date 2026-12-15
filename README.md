@@ -58,7 +58,7 @@ lldb zig-out/bin/kernel8.elf
 
 At its core, PiZilla runs a preemptive round-robin scheduler with full context switching, driven by an interrupt-based timer and IRQ handling, so multiple tasks actually share the CPU rather than running cooperatively.
 
-For I/O, it talks to the VideoCore GPU through the mailbox interface and drives a framebuffer capable of pixel, line, and bitmap font rendering. Serial input and output are handled by both the Mini UART and PL011 UART drivers, including keyboard input.
+For I/O, it talks to the VideoCore GPU through the mailbox interface and drives a framebuffer capable of pixel, line, and bitmap font rendering. Serial input and output are handled by both the Mini UART and PL011 UART drivers, including keyboard input. Along with this, the kernel also supports primitive drivers for the SPI and I2C protocols.
 
 Beyond the core kernel, PiZilla includes a set of synchronization primitives (spinlocks, mutexes, semaphores, and wait queues) and a kernel heap allocator.
 
@@ -92,7 +92,8 @@ samples
     ├── sema.zig
     ├── smutex.zig
     ├── spinlock.zig
-    └── wait_queue.zig```
+    └── wait_queue.zig
+```
 
 ### `apps/`
 Standalone programs that exercise the framebuffer, timer, and input drivers.

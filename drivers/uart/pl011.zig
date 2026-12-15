@@ -3,18 +3,18 @@ const utils = @import("lib").utils;
 const UARTBuffer = @import("lib").UARTBuffer;
 
 const Reg = @import("../mmio.zig").Reg;
-const base = gpios.BASE;
-const uart_base = base + 0x00201000;
+const GPIO = gpios.GPIO;
+const BASE = gpios.BASE + 0x201000;
 
-var UART_DR: Reg = .{ .addr = uart_base + 0x0 };
-var UART_FR: Reg = .{ .addr = uart_base + 0x18 };
-var UART_IBRD: Reg = .{ .addr = uart_base + 0x24 };
-var UART_FBRD: Reg = .{ .addr = uart_base + 0x28 };
-var UART_LCRH: Reg = .{ .addr = uart_base + 0x2c };
-var UART_CR: Reg = .{ .addr = uart_base + 0x30 };
-var UART_IFLS: Reg = .{ .addr = uart_base + 0x34 };
-var UART_IMSC: Reg = .{ .addr = uart_base + 0x38 };
-var UART_ICR: Reg = .{ .addr = uart_base + 0x44 };
+var UART_DR: Reg = .{ .addr = BASE + 0x0 };
+var UART_FR: Reg = .{ .addr = BASE + 0x18 };
+var UART_IBRD: Reg = .{ .addr = BASE + 0x24 };
+var UART_FBRD: Reg = .{ .addr = BASE + 0x28 };
+var UART_LCRH: Reg = .{ .addr = BASE + 0x2c };
+var UART_CR: Reg = .{ .addr = BASE + 0x30 };
+var UART_IFLS: Reg = .{ .addr = BASE + 0x34 };
+var UART_IMSC: Reg = .{ .addr = BASE + 0x38 };
+var UART_ICR: Reg = .{ .addr = BASE + 0x44 };
 
 pub var buffer: UARTBuffer = .{
     .head = 0,
@@ -23,8 +23,10 @@ pub var buffer: UARTBuffer = .{
 };
 
 pub fn init() void {
-    gpios.setGpioFunc(14, gpios.Funcs.ALT0);
-    gpios.setGpioFunc(15, gpios.Funcs.ALT0);
+    for (14..16) |i| {
+        var gpio: GPIO = .{.pin = @intCast(i)};
+        gpio.setFunc(gpios.Funcs.ALT0);
+    }
 
     gpios.GPPUD.write(0);
     utils.delay(150);
@@ -35,8 +37,7 @@ pub fn init() void {
     UART_CR.write(0);
     
     //clear all interrupts
-    const clr_int: u32 = 0x7FF; 
-    UART_ICR.write(clr_int);
+    UART_ICR.write(0x7ff);
 
     UART_IBRD.write(26);
     UART_FBRD.write(3);
